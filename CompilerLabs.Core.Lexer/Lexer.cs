@@ -53,7 +53,10 @@ namespace CompilerLabs.Core.Lexer
             ["{"] = TokenType.LBRACE,
             ["}"] = TokenType.RBRACE,
             [";"] = TokenType.SEMICOLON,
-            [","] = TokenType.COMMA
+            [","] = TokenType.COMMA,
+            ["["] = TokenType.LEFT_BRACKET,
+            ["]"] = TokenType.RIGHT_BRACKET,
+            ["."] = TokenType.DOT,
         };
 
         public Lexer(string input)

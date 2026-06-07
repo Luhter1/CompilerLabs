@@ -16,7 +16,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="Tests\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="Tests\Test09_Interp.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Tests\Test10_Arrays.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Tests\Test08_Int2erp.txt">

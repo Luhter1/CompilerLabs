@@ -211,6 +211,10 @@ namespace CompilerLabs.Core.Semantic
                 case BinaryExpression b: return AnalyzeBinaryExpression(b);
                 case UnaryExpression u: return AnalyzeUnaryExpression(u);
                 case CallExpression c: return AnalyzeFunctionCallExpression(c);
+                case ArrayLiteralExpression a: return AnalyzeArrayLiteralExpression(a);
+                case IndexExpression i: return AnalyzeIndexExpression(i);
+                case LengthExpression l: return AnalyzeLengthExpression(l);
+                case IndexAssignExpression ia: return AnalyzeIndexAssignExpression(ia);
                 default:
                     _errors.Add($"[{expression.Line}:{expression.Column}] Неподдерживаемое выражение: {expression.GetType().Name}");
                     return DataType.Unknown;
@@ -340,6 +344,94 @@ namespace CompilerLabs.Core.Semantic
             }
 
             return rightType;
+        }
+
+        private DataType AnalyzeArrayLiteralExpression(ArrayLiteralExpression expr)
+        {
+            if (expr.Elements.Count == 0)
+                return DataType.ArrayUnknown;
+
+            DataType? elementType = null;
+            foreach (var element in expr.Elements)
+            {
+                DataType elemType = VisitExpression(element);
+                if (elemType.Kind == DataType.TypeKind.Unknown)
+                    continue;
+
+                if (elementType == null)
+                {
+                    elementType = elemType;
+                }
+                else if (elemType.Kind != elementType.Value.Kind)
+                {
+                    _errors.Add($"[{expr.Line}:{expr.Column}] Элементы массива должны быть одного типа. Ожидается {elementType}, найдено {elemType}.");
+                    return DataType.ArrayUnknown;
+                }
+            }
+
+            return DataType.ArrayOf(elementType ?? DataType.Unknown);
+        }
+
+        private DataType AnalyzeIndexExpression(IndexExpression expr)
+        {
+            DataType arrayType = VisitExpression(expr.Array);
+            DataType indexType = VisitExpression(expr.Index);
+
+            if (!arrayType.IsArray && arrayType.Kind != DataType.TypeKind.Unknown)
+            {
+                _errors.Add($"[{expr.Line}:{expr.Column}] Индексация применима только к массивам, получен тип {arrayType}.");
+                return DataType.Unknown;
+            }
+
+            if (indexType.Kind != DataType.TypeKind.Number && indexType.Kind != DataType.TypeKind.Unknown)
+            {
+                _errors.Add($"[{expr.Line}:{expr.Column}] Индекс должен быть числом, получен тип {indexType}.");
+            }
+
+            if (arrayType.IsArray && arrayType.ElementType != null)
+                return arrayType.ElementType.Value;
+
+            return DataType.Unknown;
+        }
+
+        private DataType AnalyzeLengthExpression(LengthExpression expr)
+        {
+            DataType arrayType = VisitExpression(expr.Array);
+
+            if (!arrayType.IsArray && arrayType.Kind != DataType.TypeKind.Unknown)
+            {
+                _errors.Add($"[{expr.Line}:{expr.Column}] Свойство 'length' применимо только к массивам, получен тип {arrayType}.");
+            }
+
+            return DataType.Number;
+        }
+
+        private DataType AnalyzeIndexAssignExpression(IndexAssignExpression expr)
+        {
+            DataType arrayType = VisitExpression(expr.Target.Array);
+            DataType indexType = VisitExpression(expr.Target.Index);
+            DataType valueType = VisitExpression(expr.Value);
+
+            if (!arrayType.IsArray && arrayType.Kind != DataType.TypeKind.Unknown)
+            {
+                _errors.Add($"[{expr.Line}:{expr.Column}] Присваивание по индексу применимо только к массивам, получен тип {arrayType}.");
+                return valueType;
+            }
+
+            if (indexType.Kind != DataType.TypeKind.Number && indexType.Kind != DataType.TypeKind.Unknown)
+            {
+                _errors.Add($"[{expr.Line}:{expr.Column}] Индекс должен быть числом, получен тип {indexType}.");
+            }
+
+            if (arrayType.IsArray && arrayType.ElementType != null
+                && arrayType.ElementType.Value.Kind != DataType.TypeKind.Unknown
+                && valueType.Kind != DataType.TypeKind.Unknown
+                && arrayType.ElementType.Value.Kind != valueType.Kind)
+            {
+                _errors.Add($"[{expr.Line}:{expr.Column}] Нельзя присвоить значение типа {valueType} элементу массива типа {arrayType.ElementType.Value}.");
+            }
+
+            return valueType;
         }
 
         private bool IsAlwaysFalse(Expression expr)

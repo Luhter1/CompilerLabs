@@ -190,6 +190,11 @@ namespace CompilerLabs.Core.Parser
                     return new AssignExpression(varExpr.Name, value, equals.Line, equals.Column);
                 }
 
+                if (expr is IndexExpression indexExpr)
+                {
+                    return new IndexAssignExpression(indexExpr, value, equals.Line, equals.Column);
+                }
+
                 Error(equals, "Недопустимая цель для присваивания.");
                 throw new ParseException();
             }
@@ -297,7 +302,7 @@ namespace CompilerLabs.Core.Parser
                         } while (Match(TokenType.COMMA));
                     }
                     Token paren = Consume(TokenType.RPAREN, "Ожидается ')' после аргументов.");
-                    
+
                     if (expr is VariableExpression varExpr)
                     {
                         expr = new CallExpression(varExpr.Name, args, paren.Line, paren.Column);
@@ -307,6 +312,24 @@ namespace CompilerLabs.Core.Parser
                         Error(paren, "Ожидается имя функции перед '('");
                         throw new ParseException();
                     }
+                }
+                else if (Match(TokenType.LEFT_BRACKET))
+                {
+                    Token bracket = Previous();
+                    Expression index = ParseExpression();
+                    Consume(TokenType.RIGHT_BRACKET, "Ожидается ']' после индекса.");
+                    expr = new IndexExpression(expr, index, bracket.Line, bracket.Column);
+                }
+                else if (Match(TokenType.DOT))
+                {
+                    Token dot = Previous();
+                    Token property = Consume(TokenType.ID, "Ожидается имя свойства после '.'.");
+                    if (property.Value != "length")
+                    {
+                        Error(property, "Поддерживается только свойство 'length'.");
+                        throw new ParseException();
+                    }
+                    expr = new LengthExpression(expr, dot.Line, dot.Column);
                 }
                 else
                 {
@@ -336,6 +359,21 @@ namespace CompilerLabs.Core.Parser
             {
                 Token current = Previous();
                 return new VariableExpression(current.Value, current.Line, current.Column);
+            }
+
+            if (Match(TokenType.LEFT_BRACKET))
+            {
+                Token bracket = Previous();
+                var elements = new List<Expression>();
+                if (!Check(TokenType.RIGHT_BRACKET))
+                {
+                    do
+                    {
+                        elements.Add(ParseExpression());
+                    } while (Match(TokenType.COMMA));
+                }
+                Consume(TokenType.RIGHT_BRACKET, "Ожидается ']' после элементов массива.");
+                return new ArrayLiteralExpression(elements, bracket.Line, bracket.Column);
             }
 
             if (Match(TokenType.LPAREN))
@@ -403,6 +441,8 @@ namespace CompilerLabs.Core.Parser
                     case TokenType.PRINT:
                     case TokenType.IF:
                     case TokenType.WHILE:
+                        return;
+                    case TokenType.LEFT_BRACKET:
                         return;
                 }
                 Advance();

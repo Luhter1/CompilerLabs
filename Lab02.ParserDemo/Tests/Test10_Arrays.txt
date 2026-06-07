@@ -1,0 +1,45 @@
+print "=== Тест массивов ===";
+
+// Создание и чтение
+var a = [1, 2, 3];
+print "Ожидается: 1";
+print a[0];
+print "Ожидается: 2";
+print a[1];
+
+// Запись
+a[1] = 42;
+print "Ожидается: 42";
+print a[1];
+
+// Length
+print "Ожидается: 3";
+print a.length;
+
+// Строковый массив
+var names = ["Alice", "Bob", "Charlie"];
+print "Ожидается: Bob";
+print names[1];
+print "Ожидается: 3";
+print names.length;
+
+// Массив + функция
+fun sum(arr) {
+    var s = 0;
+    var i = 0;
+    while (i < arr.length) {
+        s = s + arr[i];
+        i = i + 1;
+    }
+    return s;
+}
+var nums = [10, 20, 30];
+var total = sum(nums);
+print "Ожидается: 60";
+print total;
+
+// Выражения как элементы
+var x = 5;
+var b = [x, x + 1, x * 2];
+print "Ожидается: 7";
+print b[2];

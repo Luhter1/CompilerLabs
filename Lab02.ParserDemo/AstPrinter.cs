@@ -99,6 +99,32 @@ namespace Lab02.ParserDemo
                     Console.WriteLine($"Variable: {varExpr.Name}");
                     break;
 
+                case ArrayLiteralExpression arr:
+                    Console.WriteLine($"ArrayLiteral ({arr.Elements.Count} elements)");
+                    for (int j = 0; j < arr.Elements.Count; j++)
+                    {
+                        PrintNode(arr.Elements[j], childIndent, j == arr.Elements.Count - 1);
+                    }
+                    break;
+
+                case IndexExpression idx:
+                    Console.WriteLine("IndexExpression");
+                    PrintNode(idx.Array, childIndent, false);
+                    PrintNode(idx.Index, childIndent, true);
+                    break;
+
+                case LengthExpression len:
+                    Console.WriteLine("LengthExpression");
+                    PrintNode(len.Array, childIndent, true);
+                    break;
+
+                case IndexAssignExpression iAssign:
+                    Console.WriteLine("IndexAssignExpression");
+                    PrintNode(iAssign.Target.Array, childIndent, false);
+                    PrintNode(iAssign.Target.Index, childIndent, false);
+                    PrintNode(iAssign.Value, childIndent, true);
+                    break;
+
                 default:
                     Console.WriteLine($"Unknown Node: {node.GetType().Name}");
                     break;

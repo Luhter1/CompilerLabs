@@ -1,4 +1,4 @@
-﻿namespace CompilerLabs.Core.Lexer
+namespace CompilerLabs.Core.Lexer
 {
     public enum TokenType
     {
@@ -20,6 +20,8 @@
         // Grouping & Punctuation
         LPAREN, RPAREN, // ( )
         LBRACE, RBRACE, // { }
+        LEFT_BRACKET, RIGHT_BRACKET, // [ ]
+        DOT,            // .
         SEMICOLON,      // ;
         COMMA,
         EOF

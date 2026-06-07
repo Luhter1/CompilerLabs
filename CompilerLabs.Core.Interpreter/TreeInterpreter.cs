@@ -218,6 +218,39 @@ namespace CompilerLabs.Core.Interpreter
 
                     return null;
 
+case ArrayLiteralExpression arr:
+    var list = new List<object?>();
+    foreach (var elem in arr.Elements)
+    {
+        list.Add(Evaluate(elem));
+    }
+    return list;
+
+case IndexExpression idx:
+    var arrayList = Evaluate(idx.Array) as List<object?>
+        ?? throw new Exception($"[Runtime Error] [{idx.Line}:{idx.Column}] Значение не является массивом.");
+    object? indexVal = Evaluate(idx.Index);
+    int idxInt = Convert.ToInt32(indexVal);
+    if (idxInt < 0 || idxInt >= arrayList.Count)
+        throw new Exception($"[Runtime Error] [{idx.Line}:{idx.Column}] Индекс {idxInt} выходит за границы массива (длина: {arrayList.Count}).");
+    return arrayList[idxInt];
+
+case LengthExpression len:
+    var arrayListForLen = Evaluate(len.Array) as List<object?>
+        ?? throw new Exception($"[Runtime Error] [{len.Line}:{len.Column}] Значение не является массивом.");
+    return (double)arrayListForLen.Count;
+
+case IndexAssignExpression iAssign:
+    var targetList = Evaluate(iAssign.Target.Array) as List<object?>
+        ?? throw new Exception($"[Runtime Error] [{iAssign.Line}:{iAssign.Column}] Значение не является массивом.");
+    object? targetIndexVal = Evaluate(iAssign.Target.Index);
+    int targetIdx = Convert.ToInt32(targetIndexVal);
+    if (targetIdx < 0 || targetIdx >= targetList.Count)
+        throw new Exception($"[Runtime Error] [{iAssign.Line}:{iAssign.Column}] Индекс {targetIdx} выходит за границы массива (длина: {targetList.Count}).");
+    object? assignVal = Evaluate(iAssign.Value);
+    targetList[targetIdx] = assignVal;
+    return assignVal;
+
                 default:
                     throw new Exception($"Неизвестное выражение: {expr.GetType().Name}");
             }
